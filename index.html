@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Fitness Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== AUTH VIEW ===================== -->
+  <section id="view-auth" class="view active auth-screen">
+    <div class="auth-card">
+      <div class="brand">
+        <span class="brand-mark">AFC</span>
+        <h1>AI FITNESS COACH</h1>
+        <p class="brand-sub">Train smarter. Track everything. Never guess.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">Log in</button>
+        <button class="auth-tab" data-auth="register">Register</button>
+      </div>
+
+      <form id="form-login" class="auth-form active">
+        <label>Email
+          <input type="email" id="login-email" required placeholder="you@example.com">
+        </label>
+        <label>Password
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </label>
+        <p class="form-error" id="login-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+
+      <form id="form-register" class="auth-form">
+        <label>Full name
+          <input type="text" id="reg-name" required placeholder="Alex Morgan">
+        </label>
+        <label>Email
+          <input type="email" id="reg-email" required placeholder="you@example.com">
+        </label>
+        <label>Password
+          <input type="password" id="reg-password" required placeholder="min. 6 characters">
+        </label>
+        <p class="form-error" id="reg-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+
+      <p class="auth-note">Demo only — accounts are stored in your browser's localStorage, not a server.<br>Admin demo login: <strong>admin@fitcoach.com</strong> / <strong>admin123</strong></p>
+    </div>
+  </section>
+
+  <!-- ===================== APP SHELL ===================== -->
+  <div id="app-shell" class="hidden">
+
+    <nav class="sidenav" id="sidenav">
+      <div class="sidenav-brand">
+        <span class="brand-mark small">AFC</span>
+        <span class="sidenav-user" id="sidenav-username">—</span>
+      </div>
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-ico">◆</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="onboarding">
+        <span class="nav-ico">●</span><span>Goal & Body</span>
+      </button>
+      <button class="nav-item" data-view="calculators">
+        <span class="nav-ico">▦</span><span>Calculators</span>
+      </button>
+      <button class="nav-item" data-view="workout">
+        <span class="nav-ico">▲</span><span>Workout Plan</span>
+      </button>
+      <button class="nav-item" data-view="diet">
+        <span class="nav-ico">◈</span><span>Diet Plan</span>
+      </button>
+      <button class="nav-item" data-view="habits">
+        <span class="nav-ico">✓</span><span>Habit Tracker</span>
+      </button>
+      <button class="nav-item" data-view="progress">
+        <span class="nav-ico">↗</span><span>Progress</span>
+      </button>
+      <button class="nav-item" data-view="chatbot">
+        <span class="nav-ico">◔</span><span>Coach Chat</span>
+      </button>
+      <button class="nav-item nav-logout" id="btn-logout">
+        <span class="nav-ico">⏻</span><span>Log out</span>
+      </button>
+    </nav>
+
+    <main class="content">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section id="view-dashboard" class="view active">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h2>Welcome back, <span id="dash-name">Athlete</span></h2>
+          </div>
+        </header>
+
+        <div id="dash-admin-note" class="admin-note-banner hidden"></div>
+
+        <div class="readout-row">
+          <div class="readout-card accent-hot">
+            <span class="readout-label">Current Streak</span>
+            <span class="readout-value" id="dash-streak">0</span>
+            <span class="readout-unit">days</span>
+          </div>
+          <div class="readout-card accent-cool">
+            <span class="readout-label">Fitness Score</span>
+            <span class="readout-value" id="dash-score">0</span>
+            <span class="readout-unit">/ 100</span>
+          </div>
+          <div class="readout-card accent-warn">
+            <span class="readout-label">Target Calories</span>
+            <span class="readout-value" id="dash-calories">—</span>
+            <span class="readout-unit">kcal / day</span>
+          </div>
+          <div class="readout-card">
+            <span class="readout-label">Current BMI</span>
+            <span class="readout-value" id="dash-bmi">—</span>
+            <span class="readout-unit" id="dash-bmi-tag">not set</span>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <div class="card">
+            <h3>Today's habits</h3>
+            <div id="dash-today-list" class="mini-habit-list"></div>
+            <button class="btn btn-ghost" data-goto="habits">Open habit tracker →</button>
+          </div>
+          <div class="card">
+            <h3>Your goal</h3>
+            <p class="dash-goal-text" id="dash-goal-text">No goal selected yet.</p>
+            <button class="btn btn-ghost" data-goto="onboarding">Set goal & body stats →</button>
+          </div>
+          <div class="card">
+            <h3>Latest weight trend</h3>
+            <div id="dash-trend-summary" class="dash-goal-text">No progress logged yet.</div>
+            <button class="btn btn-ghost" data-goto="progress">View progress →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- ONBOARDING / GOAL & BODY ---------- -->
+      <section id="view-onboarding" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Step 1</p>
+            <h2>Your goal & body profile</h2>
+          </div>
+        </header>
+
+        <form id="form-onboarding" class="card form-card">
+          <div class="form-grid">
+            <label>Age
+              <input type="number" id="ob-age" min="10" max="100" required>
+            </label>
+            <label>Gender
+              <select id="ob-gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>Height (cm)
+              <input type="number" id="ob-height" min="100" max="250" required>
+            </label>
+            <label>Weight (kg)
+              <input type="number" id="ob-weight" min="30" max="300" step="0.1" required>
+            </label>
+            <label>Activity level
+              <select id="ob-activity">
+                <option value="1.2">Sedentary (little/no exercise)</option>
+                <option value="1.375">Light (1-3 days/week)</option>
+                <option value="1.55">Moderate (3-5 days/week)</option>
+                <option value="1.725">Active (6-7 days/week)</option>
+                <option value="1.9">Very active (physical job / 2x day)</option>
+              </select>
+            </label>
+            <label>Allergies / restrictions
+              <select id="ob-allergy">
+                <option value="none">None</option>
+                <option value="dairy">Dairy-free</option>
+                <option value="gluten">Gluten-free</option>
+                <option value="nuts">Nut-free</option>
+                <option value="vegetarian">Vegetarian</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="eyebrow" style="margin-top:1.5rem;">Choose your goal</p>
+          <div class="goal-grid" id="goal-grid">
+            <button type="button" class="goal-option" data-goal="loss">
+              <span class="goal-ico">↓</span><span>Weight Loss</span>
+            </button>
+            <button type="button" class="goal-option" data-goal="gain">
+              <span class="goal-ico">↑</span><span>Weight Gain</span>
+            </button>
+            <button type="button" class="goal-option" data-goal="muscle">
+              <span class="goal-ico">▲</span><span>Build Muscle</span>
+            </button>
+            <button type="button" class="goal-option" data-goal="maintain">
+              <span class="goal-ico">■</span><span>Maintenance</span>
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:1.5rem;">Save profile</button>
+          <p class="form-success" id="ob-success"></p>
+        </form>
+      </section>
+
+      <!-- ---------- CALCULATORS ---------- -->
+      <section id="view-calculators" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Tools</p>
+            <h2>BMI & calorie calculators</h2>
+          </div>
+        </header>
+
+        <div class="card-grid two-col">
+          <div class="card">
+            <h3>BMI calculator</h3>
+            <div class="form-grid">
+              <label>Height (cm)
+                <input type="number" id="bmi-height" min="100" max="250">
+              </label>
+              <label>Weight (kg)
+                <input type="number" id="bmi-weight" min="30" max="300" step="0.1">
+              </label>
+            </div>
+            <button class="btn btn-primary" id="btn-calc-bmi">Calculate BMI</button>
+            <div class="readout-card wide" style="margin-top:1.25rem;">
+              <span class="readout-label">Your BMI</span>
+              <span class="readout-value" id="bmi-result">—</span>
+              <span class="readout-unit" id="bmi-tag">enter your stats</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Calorie calculator (TDEE)</h3>
+            <p class="card-sub">Uses your saved profile from Goal & Body. Update it there to recalculate.</p>
+            <button class="btn btn-primary" id="btn-calc-calories">Calculate daily calories</button>
+            <div class="readout-card wide accent-warn" style="margin-top:1.25rem;">
+              <span class="readout-label">Maintenance calories</span>
+              <span class="readout-value" id="cal-maintenance">—</span>
+              <span class="readout-unit">kcal / day</span>
+            </div>
+            <div class="readout-card wide accent-hot" style="margin-top:0.75rem;">
+              <span class="readout-label">Target for your goal</span>
+              <span class="readout-value" id="cal-target">—</span>
+              <span class="readout-unit">kcal / day</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- WORKOUT PLAN ---------- -->
+      <section id="view-workout" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Training</p>
+            <h2>Your workout plan</h2>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="form-grid" style="max-width:420px;">
+            <label>Where do you train?
+              <select id="workout-location">
+                <option value="home">Home</option>
+                <option value="gym">Gym</option>
+              </select>
+            </label>
+          </div>
+          <button class="btn btn-primary" id="btn-gen-workout">Generate weekly split</button>
+        </div>
+
+        <div id="workout-plan-output" class="card-grid" style="margin-top:1.5rem;"></div>
+      </section>
+
+      <!-- ---------- DIET PLAN ---------- -->
+      <section id="view-diet" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Nutrition</p>
+            <h2>Your diet plan</h2>
+          </div>
+        </header>
+
+        <div class="card">
+          <p class="card-sub">Built from your goal, target calories and allergy setting in Goal & Body.</p>
+          <button class="btn btn-primary" id="btn-gen-diet">Generate today's meal plan</button>
+        </div>
+
+        <div id="diet-plan-output" class="card-grid" style="margin-top:1.5rem;"></div>
+      </section>
+
+      <!-- ---------- HABIT TRACKER ---------- -->
+      <section id="view-habits" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow"><span id="habit-date-label">Today</span></p>
+            <h2>Daily habit tracker</h2>
+          </div>
+        </header>
+
+        <div class="card-grid two-col">
+          <div class="card">
+            <h3>Water intake</h3>
+            <div class="water-tracker" id="water-tracker"></div>
+            <p class="card-sub" id="water-summary">0 / 8 glasses</p>
+          </div>
+
+          <div class="card">
+            <h3>Meals logged</h3>
+            <div class="checklist" id="meal-checklist">
+              <label class="check-row"><input type="checkbox" data-meal="breakfast"> Breakfast</label>
+              <label class="check-row"><input type="checkbox" data-meal="lunch"> Lunch</label>
+              <label class="check-row"><input type="checkbox" data-meal="dinner"> Dinner</label>
+              <label class="check-row"><input type="checkbox" data-meal="snack"> Snack</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Workout done today?</h3>
+            <div class="toggle-row">
+              <button class="btn btn-toggle" id="btn-workout-yes" data-val="yes">Yes, trained</button>
+              <button class="btn btn-toggle" id="btn-workout-no" data-val="no">Not yet</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Sleep (hours)</h3>
+            <input type="range" id="sleep-slider" min="0" max="12" step="0.5" value="7">
+            <p class="readout-inline"><span id="sleep-value" class="mono-num">7</span> hrs</p>
+          </div>
+        </div>
+
+        <div class="readout-row" style="margin-top:1.5rem;">
+          <div class="readout-card accent-hot">
+            <span class="readout-label">Streak</span>
+            <span class="readout-value" id="habit-streak">0</span>
+            <span class="readout-unit">days in a row</span>
+          </div>
+          <div class="readout-card accent-cool">
+            <span class="readout-label">Today's completion</span>
+            <span class="readout-value" id="habit-complete">0%</span>
+            <span class="readout-unit">of daily goals</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- PROGRESS ---------- -->
+      <section id="view-progress" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">History</p>
+            <h2>Progress dashboard</h2>
+          </div>
+        </header>
+
+        <div class="card">
+          <h3>Log today's weight</h3>
+          <div class="form-grid" style="max-width:420px;">
+            <label>Weight (kg)
+              <input type="number" id="progress-weight" min="30" max="300" step="0.1">
+            </label>
+          </div>
+          <button class="btn btn-primary" id="btn-log-weight">Log weight entry</button>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem;">
+          <h3>Weight history</h3>
+          <div id="progress-chart" class="bar-chart"></div>
+          <div id="progress-table" class="progress-table"></div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem;">
+          <h3>AI insight</h3>
+          <p id="progress-insight" class="dash-goal-text">Log at least two entries to see a trend insight.</p>
+        </div>
+      </section>
+
+      <!-- ---------- CHATBOT ---------- -->
+      <section id="view-chatbot" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Assistant</p>
+            <h2>Coach chat</h2>
+          </div>
+        </header>
+
+        <div class="card chat-card">
+          <div class="chat-window" id="chat-window"></div>
+          <form id="form-chat" class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Ask about your plan, streak, BMI, or type 'help'..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== ADMIN SHELL ===================== -->
+  <div id="admin-shell" class="hidden">
+
+    <nav class="sidenav" id="admin-sidenav">
+      <div class="sidenav-brand">
+        <span class="brand-mark small">AFC</span>
+        <span class="sidenav-user">Admin Panel</span>
+      </div>
+      <button class="nav-item active" data-aview="users">
+        <span class="nav-ico">◆</span><span>Users</span>
+      </button>
+      <button class="nav-item" data-aview="analytics">
+        <span class="nav-ico">▦</span><span>Analytics</span>
+      </button>
+      <button class="nav-item" data-aview="ai">
+        <span class="nav-ico">◔</span><span>AI Outputs</span>
+      </button>
+      <button class="nav-item" data-aview="plans">
+        <span class="nav-ico">▲</span><span>Plan Overrides</span>
+      </button>
+      <button class="nav-item" data-aview="chat">
+        <span class="nav-ico">✓</span><span>Chat Moderation</span>
+      </button>
+      <button class="nav-item" data-aview="logs">
+        <span class="nav-ico">↗</span><span>Reports & Logs</span>
+      </button>
+      <button class="nav-item nav-logout" id="btn-admin-logout">
+        <span class="nav-ico">⏻</span><span>Log out</span>
+      </button>
+    </nav>
+
+    <main class="content">
+
+      <!-- ---------- USER MANAGEMENT ---------- -->
+      <section id="view-admin-users" class="view active">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">User Management</p>
+            <h2>All users</h2>
+          </div>
+        </header>
+
+        <div class="readout-row" id="admin-users-summary"></div>
+
+        <div class="card">
+          <input type="text" id="admin-user-search" placeholder="Search by name or email...">
+          <div class="admin-table" id="admin-users-table" style="margin-top:1.25rem;"></div>
+        </div>
+      </section>
+
+      <!-- ---------- ANALYTICS ---------- -->
+      <section id="view-admin-analytics" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Platform Health</p>
+            <h2>Analytics dashboard</h2>
+          </div>
+        </header>
+        <div class="readout-row" id="admin-analytics-cards"></div>
+        <div class="card">
+          <h3>Goal distribution</h3>
+          <div id="admin-goal-distribution" class="plan-list-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ---------- AI OUTPUT MONITORING ---------- -->
+      <section id="view-admin-ai" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Quality Control</p>
+            <h2>AI-generated output monitoring</h2>
+          </div>
+        </header>
+        <p class="card-sub" style="margin-bottom:1rem;">Latest workout and diet plan each user has generated. Flag anything that looks wrong or inappropriate.</p>
+        <div id="admin-ai-list" class="card-grid"></div>
+      </section>
+
+      <!-- ---------- PLAN OVERRIDES ---------- -->
+      <section id="view-admin-plans" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Manual Control</p>
+            <h2>Plan management & overrides</h2>
+          </div>
+        </header>
+        <p class="card-sub" style="margin-bottom:1rem;">Reassign a user's goal or leave a coaching note that appears on their dashboard.</p>
+        <div id="admin-plans-list" class="card-grid"></div>
+      </section>
+
+      <!-- ---------- CHAT MODERATION ---------- -->
+      <section id="view-admin-chat" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Safety</p>
+            <h2>Chatbot conversation moderation</h2>
+          </div>
+        </header>
+        <div id="admin-chat-list" class="card-grid"></div>
+      </section>
+
+      <!-- ---------- REPORTS & LOGS ---------- -->
+      <section id="view-admin-logs" class="view">
+        <header class="view-header">
+          <div>
+            <p class="eyebrow">Audit Trail</p>
+            <h2>Reports & system logs</h2>
+          </div>
+        </header>
+        <div class="card">
+          <div id="admin-logs-list" class="progress-table"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
